@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Environment variables
+.env
+
+# Logs and temporary files
+*.log
+ticket_status_history.json
+
+# OS-specific files
+.DS_Store
+Thumbs.db

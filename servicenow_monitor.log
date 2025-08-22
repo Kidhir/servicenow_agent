@@ -1,0 +1,200 @@
+2025-08-20 12:02:17,819 - INFO - 🚀 ServiceNow Ticket Monitoring Daemon Starting
+2025-08-20 12:02:17,819 - INFO - Configuration: DRY_RUN=False, CHECK_INTERVAL=300s
+2025-08-20 12:02:18,298 - INFO - Performing initial status check...
+2025-08-20 12:02:18,299 - INFO - 🔄 Monitoring cycle 1 started at 2025-08-20 12:02:18.299068
+2025-08-20 12:02:20,596 - INFO - ✅ Cycle 1 completed in 2.30s
+2025-08-20 12:02:20,596 - INFO - 😴 Sleeping for 297.70s until next cycle
+2025-08-20 12:03:48,877 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:01,946 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:08,006 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,010 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,511 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,595 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,678 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,763 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,847 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:09,932 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:10,016 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:04:47,503 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:05:32,484 - INFO - 🚀 ServiceNow Ticket Monitoring Daemon Starting
+2025-08-20 12:05:32,484 - INFO - Configuration: DRY_RUN=False, CHECK_INTERVAL=300s
+2025-08-20 12:05:32,985 - INFO - Performing initial status check...
+2025-08-20 12:05:32,985 - INFO - 🔄 Monitoring cycle 1 started at 2025-08-20 12:05:32.985560
+2025-08-20 12:05:36,433 - INFO - ✅ Cycle 1 completed in 3.45s
+2025-08-20 12:05:36,433 - INFO - 😴 Sleeping for 296.55s until next cycle
+2025-08-20 12:09:53,098 - INFO - Received signal 2, shutting down gracefully...
+2025-08-20 12:10:32,994 - INFO - 🛑 Monitoring daemon stopped gracefully
+2025-08-20 12:15:21,257 - INFO - 🚀 ServiceNow Ticket Monitoring Daemon Starting
+2025-08-20 12:15:21,257 - INFO - Configuration: DRY_RUN=False, CHECK_INTERVAL=300s
+2025-08-20 12:15:21,797 - INFO - Performing initial status check...
+2025-08-20 12:15:21,797 - INFO - 🔄 Monitoring cycle 1 started at 2025-08-20 12:15:21.797137
+2025-08-20 12:15:53,051 - INFO - ✅ Cycle 1 completed in 31.25s
+2025-08-20 12:15:53,052 - INFO - 😴 Sleeping for 268.75s until next cycle
+2025-08-20 12:20:21,855 - INFO - 🔄 Monitoring cycle 2 started at 2025-08-20 12:20:21.854800
+2025-08-20 12:20:28,571 - INFO - ✅ Cycle 2 completed in 6.72s
+2025-08-20 12:20:28,571 - INFO - 😴 Sleeping for 293.28s until next cycle
+2025-08-20 12:25:21,871 - INFO - 🔄 Monitoring cycle 3 started at 2025-08-20 12:25:21.867325
+2025-08-20 12:25:28,760 - INFO - ✅ Cycle 3 completed in 6.89s
+2025-08-20 12:25:28,760 - INFO - 😴 Sleeping for 293.11s until next cycle
+2025-08-20 12:45:12,520 - INFO - 🔄 Monitoring cycle 4 started at 2025-08-20 12:45:12.517888
+2025-08-20 12:45:18,679 - INFO - ✅ Cycle 4 completed in 6.16s
+2025-08-20 12:45:18,679 - INFO - 😴 Sleeping for 293.84s until next cycle
+2025-08-20 12:50:12,533 - INFO - 🔄 Monitoring cycle 5 started at 2025-08-20 12:50:12.529671
+2025-08-20 12:50:19,068 - INFO - ✅ Cycle 5 completed in 6.54s
+2025-08-20 12:50:19,068 - INFO - 😴 Sleeping for 293.46s until next cycle
+2025-08-20 12:55:12,537 - INFO - 🔄 Monitoring cycle 6 started at 2025-08-20 12:55:12.534286
+2025-08-20 12:55:18,986 - INFO - ✅ Cycle 6 completed in 6.45s
+2025-08-20 12:55:18,987 - INFO - 😴 Sleeping for 293.55s until next cycle
+2025-08-20 13:04:56,771 - INFO - 🔄 Monitoring cycle 7 started at 2025-08-20 13:04:56.768069
+2025-08-20 13:05:03,402 - INFO - ✅ Cycle 7 completed in 6.64s
+2025-08-20 13:05:03,402 - INFO - 😴 Sleeping for 293.36s until next cycle
+2025-08-20 13:09:56,798 - INFO - 🔄 Monitoring cycle 8 started at 2025-08-20 13:09:56.784053
+2025-08-20 13:10:03,266 - INFO - ✅ Cycle 8 completed in 6.49s
+2025-08-20 13:10:03,266 - INFO - 😴 Sleeping for 293.51s until next cycle
+2025-08-20 13:14:56,792 - INFO - 🔄 Monitoring cycle 9 started at 2025-08-20 13:14:56.789759
+2025-08-20 13:15:03,298 - INFO - ✅ Cycle 9 completed in 6.51s
+2025-08-20 13:15:03,299 - INFO - 😴 Sleeping for 293.49s until next cycle
+2025-08-20 13:19:56,836 - INFO - 🔄 Monitoring cycle 10 started at 2025-08-20 13:19:56.831196
+2025-08-20 13:20:03,407 - INFO - ✅ Cycle 10 completed in 6.58s
+2025-08-20 13:20:03,407 - INFO - 😴 Sleeping for 293.42s until next cycle
+2025-08-20 13:24:56,852 - INFO - 🔄 Monitoring cycle 11 started at 2025-08-20 13:24:56.846788
+2025-08-20 13:25:03,738 - INFO - ✅ Cycle 11 completed in 6.89s
+2025-08-20 13:25:03,738 - INFO - 😴 Sleeping for 293.11s until next cycle
+2025-08-20 13:29:56,861 - INFO - 🔄 Monitoring cycle 12 started at 2025-08-20 13:29:56.858587
+2025-08-20 13:30:03,607 - INFO - ✅ Cycle 12 completed in 6.75s
+2025-08-20 13:30:03,607 - INFO - 😴 Sleeping for 293.25s until next cycle
+2025-08-20 14:42:32,414 - INFO - 🔄 Monitoring cycle 13 started at 2025-08-20 14:42:32.412365
+2025-08-20 14:42:39,976 - INFO - ✅ Cycle 13 completed in 7.57s
+2025-08-20 14:42:39,977 - INFO - 😴 Sleeping for 292.43s until next cycle
+2025-08-20 14:47:32,422 - INFO - 🔄 Monitoring cycle 14 started at 2025-08-20 14:47:32.420349
+2025-08-20 14:47:39,719 - INFO - ✅ Cycle 14 completed in 7.30s
+2025-08-20 14:47:39,719 - INFO - 😴 Sleeping for 292.70s until next cycle
+2025-08-20 14:52:32,434 - INFO - 🔄 Monitoring cycle 15 started at 2025-08-20 14:52:32.431133
+2025-08-20 14:52:39,302 - INFO - ✅ Cycle 15 completed in 6.87s
+2025-08-20 14:52:39,302 - INFO - 😴 Sleeping for 293.13s until next cycle
+2025-08-20 14:57:32,444 - INFO - 🔄 Monitoring cycle 16 started at 2025-08-20 14:57:32.441483
+2025-08-20 14:57:39,175 - INFO - ✅ Cycle 16 completed in 6.74s
+2025-08-20 14:57:39,175 - INFO - 😴 Sleeping for 293.26s until next cycle
+2025-08-20 15:02:32,497 - INFO - 🔄 Monitoring cycle 17 started at 2025-08-20 15:02:32.489838
+2025-08-20 15:02:39,741 - INFO - ✅ Cycle 17 completed in 7.27s
+2025-08-20 15:02:39,741 - INFO - 😴 Sleeping for 292.73s until next cycle
+2025-08-20 15:07:32,497 - INFO - 🔄 Monitoring cycle 18 started at 2025-08-20 15:07:32.491051
+2025-08-20 15:07:39,454 - INFO - ✅ Cycle 18 completed in 6.97s
+2025-08-20 15:07:39,454 - INFO - 😴 Sleeping for 293.03s until next cycle
+2025-08-20 15:12:32,526 - INFO - 🔄 Monitoring cycle 19 started at 2025-08-20 15:12:32.523525
+2025-08-20 15:12:39,285 - INFO - ✅ Cycle 19 completed in 6.76s
+2025-08-20 15:12:39,285 - INFO - 😴 Sleeping for 293.24s until next cycle
+2025-08-20 15:17:32,544 - INFO - 🔄 Monitoring cycle 20 started at 2025-08-20 15:17:32.538610
+2025-08-20 15:20:32,678 - INFO - ✅ Cycle 20 completed in 180.14s
+2025-08-20 15:20:32,680 - INFO - 😴 Sleeping for 119.86s until next cycle
+2025-08-20 15:22:32,547 - INFO - 🔄 Monitoring cycle 21 started at 2025-08-20 15:22:32.546770
+2025-08-20 15:22:39,943 - INFO - ✅ Cycle 21 completed in 7.40s
+2025-08-20 15:22:39,944 - INFO - 😴 Sleeping for 292.60s until next cycle
+2025-08-20 15:27:32,568 - INFO - 🔄 Monitoring cycle 22 started at 2025-08-20 15:27:32.565288
+2025-08-20 15:27:40,121 - INFO - ✅ Cycle 22 completed in 7.56s
+2025-08-20 15:27:40,122 - INFO - 😴 Sleeping for 292.44s until next cycle
+2025-08-20 15:32:32,584 - INFO - 🔄 Monitoring cycle 23 started at 2025-08-20 15:32:32.579873
+2025-08-20 15:32:38,653 - INFO - ✅ Cycle 23 completed in 6.08s
+2025-08-20 15:32:38,653 - INFO - 😴 Sleeping for 293.92s until next cycle
+2025-08-20 15:37:32,655 - INFO - 🔄 Monitoring cycle 24 started at 2025-08-20 15:37:32.644970
+2025-08-20 15:37:39,981 - INFO - ✅ Cycle 24 completed in 7.39s
+2025-08-20 15:37:39,982 - INFO - 😴 Sleeping for 292.61s until next cycle
+2025-08-20 15:48:16,507 - INFO - 🔄 Monitoring cycle 25 started at 2025-08-20 15:48:16.502441
+2025-08-20 15:48:23,624 - INFO - ✅ Cycle 25 completed in 7.13s
+2025-08-20 15:48:23,625 - INFO - 😴 Sleeping for 292.87s until next cycle
+2025-08-20 15:53:16,523 - INFO - 🔄 Monitoring cycle 26 started at 2025-08-20 15:53:16.516599
+2025-08-20 15:53:22,635 - INFO - ✅ Cycle 26 completed in 6.12s
+2025-08-20 15:53:22,635 - INFO - 😴 Sleeping for 293.88s until next cycle
+2025-08-20 15:58:16,535 - INFO - 🔄 Monitoring cycle 27 started at 2025-08-20 15:58:16.530730
+2025-08-20 15:58:23,254 - INFO - ✅ Cycle 27 completed in 6.72s
+2025-08-20 15:58:23,254 - INFO - 😴 Sleeping for 293.28s until next cycle
+2025-08-20 16:03:16,526 - INFO - 🔄 Monitoring cycle 28 started at 2025-08-20 16:03:16.520993
+2025-08-20 16:03:24,913 - INFO - ✅ Cycle 28 completed in 8.39s
+2025-08-20 16:03:24,913 - INFO - 😴 Sleeping for 291.61s until next cycle
+2025-08-20 16:08:16,533 - INFO - 🔄 Monitoring cycle 29 started at 2025-08-20 16:08:16.530338
+2025-08-20 16:08:23,500 - INFO - ✅ Cycle 29 completed in 6.97s
+2025-08-20 16:08:23,500 - INFO - 😴 Sleeping for 293.03s until next cycle
+2025-08-20 16:13:16,549 - INFO - 🔄 Monitoring cycle 30 started at 2025-08-20 16:13:16.547128
+2025-08-20 16:13:23,240 - INFO - ✅ Cycle 30 completed in 6.69s
+2025-08-20 16:13:23,240 - INFO - 😴 Sleeping for 293.31s until next cycle
+2025-08-20 16:18:16,562 - INFO - 🔄 Monitoring cycle 31 started at 2025-08-20 16:18:16.561786
+2025-08-20 16:18:23,355 - INFO - ✅ Cycle 31 completed in 6.79s
+2025-08-20 16:18:23,355 - INFO - 😴 Sleeping for 293.21s until next cycle
+2025-08-20 16:23:16,582 - INFO - 🔄 Monitoring cycle 32 started at 2025-08-20 16:23:16.578956
+2025-08-20 16:23:23,443 - INFO - ✅ Cycle 32 completed in 6.87s
+2025-08-20 16:23:23,444 - INFO - 😴 Sleeping for 293.13s until next cycle
+2025-08-20 16:28:16,598 - INFO - 🔄 Monitoring cycle 33 started at 2025-08-20 16:28:16.592954
+2025-08-20 16:28:23,191 - INFO - ✅ Cycle 33 completed in 6.60s
+2025-08-20 16:28:23,192 - INFO - 😴 Sleeping for 293.40s until next cycle
+2025-08-20 16:33:16,623 - INFO - 🔄 Monitoring cycle 34 started at 2025-08-20 16:33:16.622974
+2025-08-20 16:33:22,524 - INFO - ✅ Cycle 34 completed in 5.90s
+2025-08-20 16:33:22,525 - INFO - 😴 Sleeping for 294.10s until next cycle
+2025-08-20 16:38:16,643 - INFO - 🔄 Monitoring cycle 35 started at 2025-08-20 16:38:16.640240
+2025-08-20 16:38:22,589 - INFO - ✅ Cycle 35 completed in 5.95s
+2025-08-20 16:38:22,589 - INFO - 😴 Sleeping for 294.05s until next cycle
+2025-08-20 16:43:16,665 - INFO - 🔄 Monitoring cycle 36 started at 2025-08-20 16:43:16.657040
+2025-08-20 16:43:22,946 - INFO - ✅ Cycle 36 completed in 6.29s
+2025-08-20 16:43:22,947 - INFO - 😴 Sleeping for 293.71s until next cycle
+2025-08-20 16:48:16,659 - INFO - 🔄 Monitoring cycle 37 started at 2025-08-20 16:48:16.656136
+2025-08-20 16:48:22,911 - INFO - ✅ Cycle 37 completed in 6.26s
+2025-08-20 16:48:22,912 - INFO - 😴 Sleeping for 293.74s until next cycle
+2025-08-20 16:53:16,674 - INFO - 🔄 Monitoring cycle 38 started at 2025-08-20 16:53:16.667773
+2025-08-20 16:53:22,694 - INFO - ✅ Cycle 38 completed in 6.03s
+2025-08-20 16:53:22,694 - INFO - 😴 Sleeping for 293.97s until next cycle
+2025-08-20 17:01:38,937 - INFO - 🔄 Monitoring cycle 39 started at 2025-08-20 17:01:38.931372
+2025-08-20 17:01:44,937 - INFO - ✅ Cycle 39 completed in 6.01s
+2025-08-20 17:01:44,938 - INFO - 😴 Sleeping for 293.99s until next cycle
+2025-08-20 17:06:38,952 - INFO - 🔄 Monitoring cycle 40 started at 2025-08-20 17:06:38.946071
+2025-08-20 17:06:44,937 - INFO - ✅ Cycle 40 completed in 6.00s
+2025-08-20 17:06:44,937 - INFO - 😴 Sleeping for 294.00s until next cycle
+2025-08-20 17:11:38,964 - INFO - 🔄 Monitoring cycle 41 started at 2025-08-20 17:11:38.961561
+2025-08-20 17:11:45,051 - INFO - ✅ Cycle 41 completed in 6.09s
+2025-08-20 17:11:45,051 - INFO - 😴 Sleeping for 293.91s until next cycle
+2025-08-20 17:16:38,984 - INFO - 🔄 Monitoring cycle 42 started at 2025-08-20 17:16:38.981199
+2025-08-20 17:16:44,958 - INFO - ✅ Cycle 42 completed in 5.98s
+2025-08-20 17:16:44,958 - INFO - 😴 Sleeping for 294.02s until next cycle
+2025-08-20 17:21:39,002 - INFO - 🔄 Monitoring cycle 43 started at 2025-08-20 17:21:38.996220
+2025-08-20 17:21:46,404 - INFO - ✅ Cycle 43 completed in 7.41s
+2025-08-20 17:21:46,404 - INFO - 😴 Sleeping for 292.59s until next cycle
+2025-08-20 17:26:39,009 - INFO - 🔄 Monitoring cycle 44 started at 2025-08-20 17:26:39.005710
+2025-08-20 17:26:45,178 - INFO - ✅ Cycle 44 completed in 6.17s
+2025-08-20 17:26:45,178 - INFO - 😴 Sleeping for 293.83s until next cycle
+2025-08-20 17:31:39,030 - INFO - 🔄 Monitoring cycle 45 started at 2025-08-20 17:31:39.023398
+2025-08-20 17:31:45,257 - INFO - ✅ Cycle 45 completed in 6.24s
+2025-08-20 17:31:45,258 - INFO - 😴 Sleeping for 293.76s until next cycle
+2025-08-20 17:36:39,037 - INFO - 🔄 Monitoring cycle 46 started at 2025-08-20 17:36:39.033636
+2025-08-20 17:36:45,008 - INFO - ✅ Cycle 46 completed in 5.98s
+2025-08-20 17:36:45,009 - INFO - 😴 Sleeping for 294.02s until next cycle
+2025-08-20 17:41:39,057 - INFO - 🔄 Monitoring cycle 47 started at 2025-08-20 17:41:39.051255
+2025-08-20 17:41:45,188 - INFO - ✅ Cycle 47 completed in 6.14s
+2025-08-20 17:41:45,188 - INFO - 😴 Sleeping for 293.86s until next cycle
+2025-08-20 17:46:39,077 - INFO - 🔄 Monitoring cycle 48 started at 2025-08-20 17:46:39.070547
+2025-08-20 17:46:45,287 - INFO - ✅ Cycle 48 completed in 6.22s
+2025-08-20 17:46:45,287 - INFO - 😴 Sleeping for 293.78s until next cycle
+2025-08-20 17:51:39,095 - INFO - 🔄 Monitoring cycle 49 started at 2025-08-20 17:51:39.086035
+2025-08-20 17:51:45,179 - INFO - ✅ Cycle 49 completed in 6.10s
+2025-08-20 17:51:45,179 - INFO - 😴 Sleeping for 293.90s until next cycle
+2025-08-20 17:56:39,091 - INFO - 🔄 Monitoring cycle 50 started at 2025-08-20 17:56:39.090634
+2025-08-20 17:56:45,193 - INFO - ✅ Cycle 50 completed in 6.10s
+2025-08-20 17:56:45,193 - INFO - 😴 Sleeping for 293.90s until next cycle
+2025-08-20 18:01:39,118 - INFO - 🔄 Monitoring cycle 51 started at 2025-08-20 18:01:39.110260
+2025-08-20 18:01:45,197 - INFO - ✅ Cycle 51 completed in 6.09s
+2025-08-20 18:01:45,198 - INFO - 😴 Sleeping for 293.91s until next cycle
+2025-08-20 18:07:55,004 - INFO - 🔄 Monitoring cycle 52 started at 2025-08-20 18:07:55.001182
+2025-08-20 18:08:00,930 - INFO - ✅ Cycle 52 completed in 5.93s
+2025-08-20 18:08:00,930 - INFO - 😴 Sleeping for 294.07s until next cycle
+2025-08-20 19:01:58,703 - INFO - 🔄 Monitoring cycle 53 started at 2025-08-20 19:01:58.700245
+2025-08-20 19:02:04,707 - INFO - ✅ Cycle 53 completed in 6.01s
+2025-08-20 19:02:04,708 - INFO - 😴 Sleeping for 293.99s until next cycle
+2025-08-20 19:06:58,728 - INFO - 🔄 Monitoring cycle 54 started at 2025-08-20 19:06:58.715526
+2025-08-20 19:07:04,708 - INFO - ✅ Cycle 54 completed in 6.00s
+2025-08-20 19:07:04,709 - INFO - 😴 Sleeping for 294.00s until next cycle
+2025-08-20 19:11:58,717 - INFO - 🔄 Monitoring cycle 55 started at 2025-08-20 19:11:58.716478
+2025-08-20 19:12:04,654 - INFO - ✅ Cycle 55 completed in 5.94s
+2025-08-20 19:12:04,654 - INFO - 😴 Sleeping for 294.06s until next cycle
+2025-08-20 19:16:58,735 - INFO - 🔄 Monitoring cycle 56 started at 2025-08-20 19:16:58.730641
+2025-08-20 19:32:10,228 - INFO - ✅ Cycle 56 completed in 911.50s
+2025-08-20 19:32:10,229 - WARNING - ⚠️  Cycle took longer than interval, starting immediately
+2025-08-20 19:32:10,229 - INFO - 🔄 Monitoring cycle 57 started at 2025-08-20 19:32:10.229948
+2025-08-20 19:32:16,141 - INFO - ✅ Cycle 57 completed in 5.91s
+2025-08-20 19:32:16,141 - INFO - 😴 Sleeping for 294.09s until next cycle

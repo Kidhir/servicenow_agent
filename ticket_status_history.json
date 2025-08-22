@@ -1,0 +1,47 @@
+{
+  "INC0010001": {
+    "last_status": "New",
+    "last_check": "2025-08-20T19:32:11.216922",
+    "state_code": "1",
+    "resolution_notes": "",
+    "closed_at": ""
+  },
+  "INC0010003": {
+    "last_status": "New",
+    "last_check": "2025-08-20T19:32:12.187579",
+    "state_code": "1",
+    "resolution_notes": "",
+    "closed_at": ""
+  },
+  "INC0010024": {
+    "last_status": "Closed",
+    "last_check": "2025-08-20T19:32:13.174155",
+    "state_code": "7",
+    "resolution_notes": "",
+    "closed_at": ""
+  },
+  "INC6008807": {
+    "last_status": "Closed",
+    "last_check": "2025-08-20T12:10:51.632558",
+    "state_code": "7",
+    "resolution_notes": "",
+    "closed_at": ""
+  },
+  "INC0010025": {
+    "last_status": "Closed",
+    "last_check": "2025-08-20T19:32:15.149987",
+    "state_code": "7",
+    "resolution_notes": "",
+    "closed_at": "2025-08-20 06:43:54"
+  },
+  "INC0010026": {
+    "last_status": "New",
+    "last_check": "2025-08-20T19:32:16.138792",
+    "added": "2025-08-20T12:15:05.363254"
+  },
+  "INC0010027": {
+    "last_status": "New",
+    "last_check": "2025-08-21T09:58:52.352006",
+    "added": "2025-08-21T09:58:52.352024"
+  }
+}
