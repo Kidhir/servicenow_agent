@@ -3,6 +3,7 @@ import time
 import json
 import requests
 import smtplib
+import streamlit as st
 from email.mime.text import MIMEText
 from dotenv import load_dotenv
 
@@ -20,8 +21,7 @@ EMAIL_PASS = os.getenv("EMAIL_PASS")
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", 587))
 
-# Status monitoring
-STATUS_HISTORY_FILE = os.getenv("STATUS_HISTORY_FILE", "ticket_status_history.json")
+# Survey Link & Status Interval
 STATUS_CHECK_INTERVAL = int(os.getenv("STATUS_CHECK_INTERVAL", 60))
 SURVEY_URL = os.getenv("SURVEY_URL", "https://example.com/feedback")
 
@@ -35,7 +35,9 @@ STATUS_MAPPING = {
     "8": "Canceled"
 }
 
-# Create ServiceNow Incident
+# ------------------------------
+# ServiceNow API - Create Incident
+# ------------------------------
 def create_incident(short_desc, description):
     url = f"{SERVICENOW_INSTANCE}/api/now/table/incident"
     headers = {"Content-Type": "application/json"}
@@ -44,24 +46,25 @@ def create_incident(short_desc, description):
     response = requests.post(url, auth=(SERVICENOW_USER, SERVICENOW_PASS),
                              headers=headers, json=payload)
     if response.status_code == 201:
-        incident = response.json()["result"]
-        print(f"✅ Incident created: {incident['number']}")
-        return incident
+        return response.json()["result"]
     else:
-        print(f"❌ Failed to create incident: {response.text}")
+        st.error(f"❌ Failed to create incident: {response.text}")
         return None
 
-# Get ServiceNow Incident Status
+# ------------------------------
+# ServiceNow API - Get Status
+# ------------------------------
 def get_incident_status(sys_id):
     url = f"{SERVICENOW_INSTANCE}/api/now/table/incident/{sys_id}"
     response = requests.get(url, auth=(SERVICENOW_USER, SERVICENOW_PASS))
     if response.status_code == 200:
         result = response.json()["result"]
-        state_code = result.get("state", "")
-        return STATUS_MAPPING.get(state_code, f"Unknown (Code: {state_code})")
+        return STATUS_MAPPING.get(result.get("state", ""), "Unknown")
     return None
 
+# ------------------------------
 # Send Email Notification
+# ------------------------------
 def send_email(to_email, subject, body):
     try:
         msg = MIMEText(body)
@@ -74,73 +77,81 @@ def send_email(to_email, subject, body):
             server.login(FROM_EMAIL, EMAIL_PASS)
             server.sendmail(FROM_EMAIL, [to_email], msg.as_string())
 
-        print(f"📧 Email sent to {to_email}: {subject}")
+        return True
     except Exception as e:
-        print(f"❌ Email sending failed: {e}")
+        st.error(f"❌ Email sending failed: {e}")
+        return False
 
-# Monitor Status & Notify
-def monitor_incident(incident, to_email):
-    last_status = None
-    while True:
-        current_status = get_incident_status(incident["sys_id"])
-        if current_status and current_status != last_status:
-            last_status = current_status
-            # Status update email
-            send_email(
-                to_email,
-                f"Incident Update: {incident['number']}",
-                f"Hello,\n\n"
-                f"Thank you for reaching out to the IT team.\n\n"
-                f"The status of your incident (Incident Number: {incident['number']}) has changed to: {current_status}\n\n"
-                f"You can view your incident here: {SERVICENOW_INSTANCE}/nav_to.do?uri=incident.do?sys_id={incident['sys_id']}\n\n"
-                f"Thank you for your patience.\n\n"
-                f"Best regards,\n"
-                f"IT Support Team"
-            )
+# ------------------------------
+# Streamlit UI
+# ------------------------------
+st.set_page_config(page_title="ServiceNow Incident Creator", page_icon="🛠️", layout="centered")
 
-            # Send feedback survey if resolved or closed
-            if current_status.lower() in ["resolved", "closed"]:
+st.title("🚨 ServiceNow Incident Creator")
+st.markdown("Create and track ServiceNow incidents easily with email notifications.")
+
+with st.form("incident_form"):
+    from_email = st.text_input("Your Email", "")
+    subject = st.text_input("Incident Title", "")
+    body = st.text_area("Incident Description", "")
+    submit = st.form_submit_button("Create Incident")
+
+if submit:
+    if not from_email or not subject or not body:
+        st.warning("⚠️ Please fill all fields before submitting.")
+    else:
+        with st.spinner("Creating incident..."):
+            incident = create_incident(subject, body)
+
+            if incident:
+                st.success(f"✅ Incident Created Successfully!")
+                st.info(f"Incident Number: **{incident['number']}**")
+
+                # Send confirmation email
                 send_email(
-                    to_email,
-                    f"Feedback Request: Incident {incident['number']}",
+                    from_email,
+                    f"Incident Created: {incident['number']}",
                     f"Hello,\n\n"
-                    f"Thank you for allowing our IT team to assist you.\n\n"
-                    f"Your incident (Incident Number: {incident['number']}) has been successfully closed.\n\n"
-                    f"We value your feedback! Please take a moment to complete a short survey:\n\n"
-                    f"{SURVEY_URL}?incident={incident['number']}\n\n"
-                    f"Your feedback is greatly appreciated.\n\n"
-                    f"Best regards,\n"
-                    f"IT Support Team"
+                    f"Your incident has been created successfully.\n\n"
+                    f"Incident Number: {incident['number']}\n"
+                    f"Short Description: {incident['short_description']}\n"
+                    f"Description: {incident['description']}\n\n"
+                    f"You can view your incident here: {SERVICENOW_INSTANCE}/nav_to.do?uri=incident.do?sys_id={incident['sys_id']}\n\n"
+                    f"Regards,\nIT Support Team"
                 )
-                break
-        time.sleep(STATUS_CHECK_INTERVAL)
 
-# Main Program
-if __name__ == "__main__":
-    import argparse
+                st.success("📧 Email Notification Sent!")
 
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--from-email", required=True, help="Sender email")
-    parser.add_argument("--subject", required=True, help="Email subject")
-    parser.add_argument("--body", required=True, help="Email body")
-    args = parser.parse_args()
+                # Track status automatically
+                with st.spinner("Tracking incident status..."):
+                    last_status = None
+                    while True:
+                        current_status = get_incident_status(incident["sys_id"])
+                        if current_status and current_status != last_status:
+                            last_status = current_status
+                            st.info(f"🔄 Status Updated: {current_status}")
 
-    incident = create_incident(args.subject, args.body)
-    if incident:
-        # Incident creation email
-        send_email(
-            args.from_email,
-            f"Incident Created: {incident['number']}",
-            f"Hello,\n\n"
-            f"Thank you for reaching out to the IT team. Your incident has been created successfully.\n\n"
-            f"Incident Number: {incident['number']}\n"
-            f"Short Description: {incident['short_description']}\n"
-            f"Description: {incident['description']}\n"
-            f"You can view your incident here: {SERVICENOW_INSTANCE}/nav_to.do?uri=incident.do?sys_id={incident['sys_id']}\n\n"
-            f"Thank you for your cooperation and patience.\n\n"
-            f"Best regards,\n"
-            f"IT Support Team"
-        )
+                            # Send updates via email
+                            send_email(
+                                from_email,
+                                f"Incident Update: {incident['number']}",
+                                f"Hello,\n\n"
+                                f"Your incident status has changed to: {current_status}\n\n"
+                                f"View here: {SERVICENOW_INSTANCE}/nav_to.do?uri=incident.do?sys_id={incident['sys_id']}\n\n"
+                                f"Regards,\nIT Support Team"
+                            )
 
-        # Start monitoring status
-        monitor_incident(incident, args.from_email)
+                            # Feedback survey if closed/resolved
+                            if current_status.lower() in ["resolved", "closed"]:
+                                send_email(
+                                    from_email,
+                                    f"Feedback Request: Incident {incident['number']}",
+                                    f"Hello,\n\n"
+                                    f"Your incident has been resolved.\n\n"
+                                    f"Please take a short feedback survey:\n"
+                                    f"{SURVEY_URL}?incident={incident['number']}\n\n"
+                                    f"Thank you,\nIT Support Team"
+                                )
+                                st.success("🎉 Incident Resolved! Feedback request sent.")
+                                break
+                        time.sleep(STATUS_CHECK_INTERVAL)
