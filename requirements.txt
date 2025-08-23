@@ -1,26 +1,29 @@
-# --- Core Frameworks ---
+# Streamlit app
 streamlit==1.38.0
-python-dotenv==1.0.1
 
-# --- LangChain & AI Integrations ---
-langchain==0.3.4
-langchain-core==0.3.18
+# LangChain core + integrations
+langchain==0.3.27
+langchain-core==0.3.74
 langchain-google-genai==2.1.9
-openai==1.43.0
+langchain-text-splitters==0.3.9
+langsmith==0.4.14
 
-# --- Google Gemini SDK ---
-google-ai-generativelanguage==0.6.18
-google-auth==2.40.3
-google-api-core==2.25.1
+# Google Gemini / OpenAI / LLM support
+google-generativeai==0.7.2
+openai==1.100.1
 
-# --- Networking & APIs ---
-requests==2.32.3
-httpx==0.28.1
+# ServiceNow API & requests
+requests==2.32.5
+requests-toolbelt==1.0.0
 
-# --- Data Handling ---
-pydantic==2.11.1
-protobuf==4.25.3
+# Email notifications
+smtplib-client==1.0.0
+email-validator==2.1.1
 
-# --- Utils ---
+# Config & secrets
+python-dotenv==1.1.1
+pydantic==2.11.7
+
+# Utils
 tqdm==4.67.1
-typing_extensions==4.12.2
+protobuf==6.32.0
