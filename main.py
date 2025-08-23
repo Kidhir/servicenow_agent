@@ -1,4 +1,5 @@
 import os
+import time
 import requests
 import smtplib
 import streamlit as st
@@ -19,7 +20,7 @@ SMTP_EMAIL = st.secrets["SMTP_EMAIL"]
 SMTP_PASSWORD = st.secrets["SMTP_PASSWORD"]
 OPENAI_API_KEY = st.secrets["OPENAI_API_KEY"]
 
-# Initialize LLM (LangChain)
+# Initialize LLM
 llm = ChatOpenAI(model="gpt-4o", api_key=OPENAI_API_KEY)
 
 # Function to create ServiceNow ticket
@@ -35,7 +36,6 @@ def create_snow_ticket(short_desc, desc, email):
     }
 
     response = requests.post(url, auth=(SERVICENOW_USERNAME, SERVICENOW_PASSWORD), headers=headers, json=payload)
-
     if response.status_code == 201:
         ticket = response.json()["result"]
         return ticket["number"], ticket["sys_id"]
@@ -43,7 +43,7 @@ def create_snow_ticket(short_desc, desc, email):
         st.error(f"Failed to create ticket: {response.text}")
         return None, None
 
-# Function to fetch ServiceNow ticket status
+# Fetch ticket status
 def fetch_ticket_status(sys_id):
     url = f"{SERVICENOW_INSTANCE}/api/now/table/incident/{sys_id}"
     headers = {"Content-Type": "application/json"}
@@ -52,7 +52,7 @@ def fetch_ticket_status(sys_id):
         return response.json()["result"]["state"]
     return None
 
-# Send email notifications
+# Send email notification
 def send_email_notification(to_email, subject, body):
     try:
         msg = MIMEMultipart()
@@ -81,8 +81,8 @@ if st.button("Create Incident"):
     if not user_email or not subject or not description:
         st.warning("Please fill all fields.")
     else:
-        # Use LangChain for AI-enhanced incident title
-        ai_title = llm([HumanMessage(content=f"Summarize issue title: {subject} - {description}")])
+        # AI-enhanced incident title
+        ai_title = llm.invoke([HumanMessage(content=f"Summarize issue title: {subject} - {description}")])
         st.write(f"AI-Optimized Title: {ai_title.content}")
 
         # Create ServiceNow ticket
@@ -91,7 +91,15 @@ if st.button("Create Incident"):
             st.success(f"Incident {ticket_number} created successfully!")
             send_email_notification(user_email, "Incident Created", f"Your ServiceNow Incident {ticket_number} has been created.")
 
-            # Poll ticket status and send updates
-            st.info("Checking for status updates...")
+            # Polling for status updates every 30 seconds
+            st.info("🔄 Checking ticket status updates...")
             current_status = fetch_ticket_status(sys_id)
-            send_email_notification(user_email, f"Incident {ticket_number} Status Update", f"Your incident status is now: {current_status}")
+            last_status = current_status
+            send_email_notification(user_email, f"Incident {ticket_number} Status", f"Your incident status is currently: {current_status}")
+
+            while True:
+                time.sleep(30)
+                new_status = fetch_ticket_status(sys_id)
+                if new_status and new_status != last_status:
+                    send_email_notification(user_email, f"Incident {ticket_number} Status Update", f"Your incident status is now: {new_status}")
+                    last_status = new_status
