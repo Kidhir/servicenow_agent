@@ -1,29 +1,11 @@
-# Streamlit app
-streamlit==1.38.0
-
-# LangChain core + integrations
+streamlit==1.39.0
 langchain==0.3.27
-langchain-core==0.3.74
-langchain-google-genai==2.1.9
-langchain-text-splitters==0.3.9
-langsmith==0.4.14
-
-# Google Gemini / OpenAI / LLM support
-google-generativeai==0.7.2
-openai==1.100.1
-
-# ServiceNow API & requests
-requests==2.32.5
-requests-toolbelt==1.0.0
-
-# Email notifications
-smtplib-client==1.0.0
-email-validator==2.1.1
-
-# Config & secrets
-python-dotenv==1.1.1
+langchain-openai==0.3.4
+python-dotenv==1.0.1
+requests==2.32.3
+httpx==0.28.1
 pydantic==2.11.7
-
-# Utils
-tqdm==4.67.1
-protobuf==6.32.0
+pydantic_core==2.33.2
+Flask==3.1.2
+jinja2==3.1.6
+email-validator==2.1.1
