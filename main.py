@@ -1,127 +1,97 @@
 import os
 import requests
 import smtplib
-from email.mime.text import MIMEText
-from dotenv import load_dotenv
 import streamlit as st
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from langchain_openai import ChatOpenAI
 from langchain.schema import HumanMessage
 
-# Load environment variables
-load_dotenv()
+# Load secrets from Streamlit
+SERVICENOW_INSTANCE = st.secrets["SERVICENOW_INSTANCE"]
+SERVICENOW_USERNAME = st.secrets["SERVICENOW_USERNAME"]
+SERVICENOW_PASSWORD = st.secrets["SERVICENOW_PASSWORD"]
+ASSIGNED_TO = st.secrets["ASSIGNED_TO"]
+ASSIGNMENT_GROUP = st.secrets["ASSIGNMENT_GROUP"]
+SMTP_SERVER = st.secrets["SMTP_SERVER"]
+SMTP_PORT = st.secrets["SMTP_PORT"]
+SMTP_EMAIL = st.secrets["SMTP_EMAIL"]
+SMTP_PASSWORD = st.secrets["SMTP_PASSWORD"]
+OPENAI_API_KEY = st.secrets["OPENAI_API_KEY"]
 
-# Streamlit Secrets or .env
-SERVICENOW_INSTANCE = os.getenv("SERVICENOW_INSTANCE")
-SERVICENOW_USER = os.getenv("SERVICENOW_USER")
-SERVICENOW_PASS = os.getenv("SERVICENOW_PASS")
-ASSIGNED_TO = os.getenv("ASSIGNED_TO")
-ASSIGNMENT_GROUP = os.getenv("ASSIGNMENT_GROUP")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-SMTP_SERVER = os.getenv("SMTP_SERVER")
-SMTP_PORT = os.getenv("SMTP_PORT")
-EMAIL_USER = os.getenv("EMAIL_USER")
-EMAIL_PASS = os.getenv("EMAIL_PASS")
+# Initialize LLM (LangChain)
+llm = ChatOpenAI(model="gpt-4o", api_key=OPENAI_API_KEY)
 
-# Initialize LangChain LLM
-llm = ChatOpenAI(api_key=OPENAI_API_KEY, model="gpt-4o-mini")
-
-def send_email(to_email, subject, body):
-    """Send email notifications to users"""
-    try:
-        msg = MIMEText(body)
-        msg["Subject"] = subject
-        msg["From"] = EMAIL_USER
-        msg["To"] = to_email
-
-        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT) as server:
-            server.starttls()
-            server.login(EMAIL_USER, EMAIL_PASS)
-            server.sendmail(EMAIL_USER, to_email, msg.as_string())
-    except Exception as e:
-        st.error(f"Email sending failed: {e}")
-
-def create_incident_via_snow(short_desc, description, user_email):
-    """Create ServiceNow Incident and notify the user"""
+# Function to create ServiceNow ticket
+def create_snow_ticket(short_desc, desc, email):
     url = f"{SERVICENOW_INSTANCE}/api/now/table/incident"
     headers = {"Content-Type": "application/json"}
-    data = {
+    payload = {
         "short_description": short_desc,
-        "description": description,
+        "description": desc,
         "assigned_to": ASSIGNED_TO,
         "assignment_group": ASSIGNMENT_GROUP,
-        "caller_id": user_email
+        "caller_id": email
     }
 
-    try:
-        response = requests.post(
-            url,
-            json=data,
-            headers=headers,
-            auth=(SERVICENOW_USER, SERVICENOW_PASS)
-        )
+    response = requests.post(url, auth=(SERVICENOW_USERNAME, SERVICENOW_PASSWORD), headers=headers, json=payload)
 
-        if response.status_code == 201:
-            incident = response.json()["result"]
-            incident_number = incident["number"]
-            incident_sys_id = incident["sys_id"]
-
-            send_email(
-                user_email,
-                "ServiceNow Incident Created",
-                f"Your incident ({incident_number}) has been created successfully!"
-            )
-
-            return incident_number, incident_sys_id
-        else:
-            st.error(f"Failed to create incident: {response.text}")
-            return None, None
-    except Exception as e:
-        st.error(f"ServiceNow API Error: {e}")
+    if response.status_code == 201:
+        ticket = response.json()["result"]
+        return ticket["number"], ticket["sys_id"]
+    else:
+        st.error(f"Failed to create ticket: {response.text}")
         return None, None
 
-def get_incident_status(incident_sys_id):
-    """Fetch real-time incident status from ServiceNow"""
-    url = f"{SERVICENOW_INSTANCE}/api/now/table/incident/{incident_sys_id}"
-    try:
-        response = requests.get(url, auth=(SERVICENOW_USER, SERVICENOW_PASS))
-        if response.status_code == 200:
-            return response.json()["result"]["state"]
-    except Exception as e:
-        st.error(f"Failed to fetch status: {e}")
+# Function to fetch ServiceNow ticket status
+def fetch_ticket_status(sys_id):
+    url = f"{SERVICENOW_INSTANCE}/api/now/table/incident/{sys_id}"
+    headers = {"Content-Type": "application/json"}
+    response = requests.get(url, auth=(SERVICENOW_USERNAME, SERVICENOW_PASSWORD), headers=headers)
+    if response.status_code == 200:
+        return response.json()["result"]["state"]
     return None
 
-def process_ticket_with_llm(issue_text):
-    """LangChain LLM generates ServiceNow-ready issue summary"""
-    messages = [
-        HumanMessage(content=f"Summarize this issue for a ServiceNow ticket: {issue_text}")
-    ]
-    response = llm(messages)
-    return response.content
+# Send email notifications
+def send_email_notification(to_email, subject, body):
+    try:
+        msg = MIMEMultipart()
+        msg["From"] = SMTP_EMAIL
+        msg["To"] = to_email
+        msg["Subject"] = subject
+        msg.attach(MIMEText(body, "plain"))
+
+        server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
+        server.starttls()
+        server.login(SMTP_EMAIL, SMTP_PASSWORD)
+        server.send_message(msg)
+        server.quit()
+    except Exception as e:
+        st.error(f"Email error: {e}")
 
 # Streamlit UI
-st.title("📩 AI-powered ServiceNow Agent")
-st.write("Raise an incident and get real-time email updates!")
+st.title("🚀 ServiceNow AI Agent with LangChain")
+st.write("Submit an issue and get automatic email notifications on ticket updates.")
 
-user_email = st.text_input("Your Email")
-subject = st.text_input("Issue Subject")
+user_email = st.text_input("Enter your email")
+subject = st.text_input("Issue Title")
 description = st.text_area("Describe your issue")
 
-if st.button("Submit Incident"):
+if st.button("Create Incident"):
     if not user_email or not subject or not description:
-        st.error("Please fill all fields.")
+        st.warning("Please fill all fields.")
     else:
-        with st.spinner("Creating ServiceNow Incident..."):
-            incident_number, incident_sys_id = create_incident_via_snow(subject, description, user_email)
-            if incident_number:
-                st.success(f"Incident Created: {incident_number}")
-                send_email(user_email, "Incident Created", f"Your incident {incident_number} has been created!")
+        # Use LangChain for AI-enhanced incident title
+        ai_title = llm([HumanMessage(content=f"Summarize issue title: {subject} - {description}")])
+        st.write(f"AI-Optimized Title: {ai_title.content}")
 
-                # Start polling for status updates
-                st.info("Monitoring incident status...")
-                status = get_incident_status(incident_sys_id)
-                if status:
-                    send_email(
-                        user_email,
-                        "Incident Status Update",
-                        f"Current status of your incident ({incident_number}): {status}"
-                    )
+        # Create ServiceNow ticket
+        ticket_number, sys_id = create_snow_ticket(ai_title.content, description, user_email)
+        if ticket_number:
+            st.success(f"Incident {ticket_number} created successfully!")
+            send_email_notification(user_email, "Incident Created", f"Your ServiceNow Incident {ticket_number} has been created.")
+
+            # Poll ticket status and send updates
+            st.info("Checking for status updates...")
+            current_status = fetch_ticket_status(sys_id)
+            send_email_notification(user_email, f"Incident {ticket_number} Status Update", f"Your incident status is now: {current_status}")
