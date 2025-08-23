@@ -1,164 +1,290 @@
+# main.py
 import os
 import time
-import json
 import requests
 import smtplib
-from email.mime.text import MIMEText
-from dotenv import load_dotenv
 import streamlit as st
-from langchain.chat_models import ChatOpenAI
-from langchain.prompts import PromptTemplate
+from email.mime.text import MIMEText
 
-# Load environment variables
-load_dotenv()
+# --- LangChain import attempts (non-fatal) ---
+USE_LLM = True
+llm_client = None
+try:
+    # preferred for some setups
+    from langchain_openai import ChatOpenAI
+    llm_client = ("langchain_openai", ChatOpenAI)
+except Exception:
+    try:
+        # older/other setups
+        from langchain.chat_models import ChatOpenAI
+        llm_client = ("langchain", ChatOpenAI)
+    except Exception:
+        llm_client = None
+        USE_LLM = False
 
-# ServiceNow Config
-SERVICENOW_INSTANCE = os.getenv("SERVICENOW_INSTANCE")
-SERVICENOW_USER = os.getenv("SERVICENOW_USER")
-SERVICENOW_PASS = os.getenv("SERVICENOW_PASS")
+# -----------------------
+# Load secrets via Streamlit
+# -----------------------
+# Expected keys in .streamlit/secrets.toml (example earlier)
+# SERVICENOW_INSTANCE, SERVICENOW_USERNAME, SERVICENOW_PASSWORD
+# SMTP_SERVER, SMTP_PORT, SMTP_EMAIL, SMTP_PASSWORD
+# GEMINI_API_KEY or OPENAI_API_KEY (optional)
+# DRY_RUN, SKIP_LLM (optional boolean-like)
 
-# Email Config
-FROM_EMAIL = os.getenv("FROM_EMAIL")
-EMAIL_PASS = os.getenv("EMAIL_PASS")
-SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
-SMTP_PORT = int(os.getenv("SMTP_PORT", 587))
+def sget(key, default=None):
+    # tolerant access for nested or top-level keys
+    try:
+        return st.secrets[key]
+    except Exception:
+        # Maybe nested structure used (servicenow.instance etc.)
+        # Try top-level fallback
+        return os.getenv(key, default)
 
-# Other Configs
-STATUS_CHECK_INTERVAL = int(os.getenv("STATUS_CHECK_INTERVAL", 60))
-SURVEY_URL = os.getenv("SURVEY_URL", "https://example.com/feedback")
+# ServiceNow credentials (allow both names used previously)
+SERVICENOW_INSTANCE = sget("SERVICENOW_INSTANCE") or sget("SERVICENOW_INSTANCE")
+SERVICENOW_USER = sget("SERVICENOW_USERNAME") or sget("SERVICENOW_USER")
+SERVICENOW_PASS = sget("SERVICENOW_PASSWORD") or sget("SERVICENOW_PASS")
 
-# ServiceNow Status Mapping
+# Email / SMTP
+SMTP_SERVER = sget("SMTP_SERVER") or sget("SMTP_HOST") or "smtp.gmail.com"
+SMTP_PORT = int(sget("SMTP_PORT") or sget("SMTP_PORT", 587) or 587)
+SMTP_EMAIL = sget("SMTP_EMAIL") or sget("FROM_EMAIL")
+SMTP_PASSWORD = sget("SMTP_PASSWORD") or sget("SMTP_PASS") or sget("EMAIL_PASS")
+
+# App flags
+DRY_RUN = str(sget("DRY_RUN", "false")).lower() in ("1", "true", "yes", "y")
+SKIP_LLM = str(sget("SKIP_LLM", "false")).lower() in ("1", "true", "yes", "y")
+
+# Optional LLM keys
+OPENAI_API_KEY = sget("OPENAI_API_KEY") or sget("OPENAI") or None
+GEMINI_API_KEY = sget("GEMINI_API_KEY") or None
+
+# Status mapping (ServiceNow codes -> labels)
 STATUS_MAPPING = {
     "1": "New",
     "2": "In Progress",
     "3": "On Hold",
     "6": "Resolved",
     "7": "Closed",
-    "8": "Canceled"
+    "8": "Canceled",
 }
 
-# Initialize LLM
-llm = ChatOpenAI(model="gpt-3.5-turbo", temperature=0)
+# -----------------------
+# Helper functions
+# -----------------------
+def summarize_issue(subject: str, body: str) -> str:
+    """Return a short summary string using LangChain if available, else fallback."""
+    if DRY_RUN or SKIP_LLM or not llm_client:
+        # simple fallback summary
+        txt = (subject.strip() or "") + " - " + (body.strip() or "")
+        return txt[:120] if txt else "User reported issue"
+    try:
+        libname, ClientClass = llm_client
+        # instantiate LLM with whichever key we have
+        kwargs = {}
+        if libname == "langchain_openai":
+            if OPENAI_API_KEY:
+                kwargs["api_key"] = OPENAI_API_KEY
+        else:
+            if OPENAI_API_KEY:
+                kwargs["api_key"] = OPENAI_API_KEY
+        client = ClientClass(model="gpt-3.5-turbo", temperature=0, **kwargs)
+        prompt = (
+            "You are an IT assistant. Create a one-line short description (<=120 chars) for a ServiceNow incident.\n\n"
+            f"Subject: {subject}\n\nDetails: {body}\n\nShort summary:"
+        )
+        # prefer .invoke if exists, else try call
+        if hasattr(client, "invoke"):
+            resp = client.invoke(prompt)
+            content = getattr(resp, "content", None) or str(resp)
+        else:
+            # some LangChain LLMs accept a string call
+            resp = client(prompt)
+            # resp may be object or string
+            content = getattr(resp, "content", None) or getattr(resp, "text", None) or str(resp)
+        summary = (content or "").strip().splitlines()[0]
+        return summary[:120] if summary else (subject[:120] or "User reported issue")
+    except Exception as e:
+        # fallback
+        st.warning(f"LLM summarization unavailable, using fallback summary. ({e})")
+        txt = (subject.strip() or "") + " - " + (body.strip() or "")
+        return txt[:120] if txt else "User reported issue"
 
-# Create ServiceNow Incident
-def create_incident(short_desc, description):
-    url = f"{SERVICENOW_INSTANCE}/api/now/table/incident"
-    headers = {"Content-Type": "application/json"}
+def create_incident(short_desc: str, description: str):
+    """Create ServiceNow incident and return dict. In DRY_RUN mode, simulate."""
+    if DRY_RUN:
+        sim = {
+            "number": "INC" + str(int(time.time()))[-7:],
+            "sys_id": "simulated_sys_id",
+            "short_description": short_desc,
+            "description": description
+        }
+        st.info("[DRY_RUN] Simulated incident created.")
+        return sim
+
+    if not (SERVICENOW_INSTANCE and SERVICENOW_USER and SERVICENOW_PASS):
+        raise RuntimeError("Missing ServiceNow configuration in secrets.")
+
+    url = f"{SERVICENOW_INSTANCE.rstrip('/')}/api/now/table/incident"
+    headers = {"Content-Type": "application/json", "Accept": "application/json"}
     payload = {"short_description": short_desc, "description": description}
-
-    response = requests.post(url, auth=(SERVICENOW_USER, SERVICENOW_PASS),
-                             headers=headers, json=payload)
-    if response.status_code == 201:
-        return response.json()["result"]
+    r = requests.post(url, auth=(SERVICENOW_USER, SERVICENOW_PASS), headers=headers, json=payload, timeout=30)
+    if r.status_code in (200, 201):
+        return r.json().get("result")
     else:
-        st.error(f"Failed to create incident: {response.text}")
-        return None
+        raise RuntimeError(f"ServiceNow create failed: {r.status_code} {r.text}")
 
-# Get ServiceNow Incident Status
-def get_incident_status(sys_id):
-    url = f"{SERVICENOW_INSTANCE}/api/now/table/incident/{sys_id}"
-    response = requests.get(url, auth=(SERVICENOW_USER, SERVICENOW_PASS))
-    if response.status_code == 200:
-        result = response.json()["result"]
-        state_code = result.get("state", "")
-        return STATUS_MAPPING.get(state_code, f"Unknown (Code: {state_code})")
+def get_incident_status_by_sysid(sys_id: str):
+    """Return human-friendly status label or None"""
+    if DRY_RUN:
+        # simulate status progression based on epoch seconds
+        s = int(time.time()) % 10
+        if s < 4:
+            return "New"
+        if s < 7:
+            return "In Progress"
+        return "Resolved"
+    if not (SERVICENOW_INSTANCE and SERVICENOW_USER and SERVICENOW_PASS):
+        raise RuntimeError("Missing ServiceNow configuration in secrets.")
+    url = f"{SERVICENOW_INSTANCE.rstrip('/')}/api/now/table/incident/{sys_id}"
+    r = requests.get(url, auth=(SERVICENOW_USER, SERVICENOW_PASS), timeout=20)
+    if r.status_code == 200:
+        res = r.json().get("result", {})
+        code = str(res.get("state", ""))
+        return STATUS_MAPPING.get(code, f"Unknown ({code})")
     return None
 
-# Send Email Notification
-def send_email(to_email, subject, body):
+def send_email(to_email: str, subject: str, body: str):
+    """Send email via SMTP. Returns True/False."""
+    if DRY_RUN:
+        st.info(f"[DRY_RUN] Would send email to {to_email}: {subject}")
+        return True
+    if not (SMTP_SERVER and SMTP_PORT and SMTP_EMAIL and SMTP_PASSWORD):
+        st.warning("SMTP config missing; cannot send email.")
+        return False
     try:
         msg = MIMEText(body)
         msg["Subject"] = subject
-        msg["From"] = FROM_EMAIL
+        msg["From"] = SMTP_EMAIL
         msg["To"] = to_email
-
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
+        with smtplib.SMTP(SMTP_SERVER, SMTP_PORT, timeout=30) as server:
             server.starttls()
-            server.login(FROM_EMAIL, EMAIL_PASS)
-            server.sendmail(FROM_EMAIL, [to_email], msg.as_string())
+            server.login(SMTP_EMAIL, SMTP_PASSWORD)
+            server.sendmail(SMTP_EMAIL, [to_email], msg.as_string())
+        return True
     except Exception as e:
-        st.error(f"Email sending failed: {e}")
+        st.error(f"Failed to send email: {e}")
+        return False
 
-# Monitor Incident Status and Send Updates
-def monitor_incident(incident, to_email):
-    last_status = None
-    while True:
-        current_status = get_incident_status(incident["sys_id"])
-        if current_status and current_status != last_status:
-            last_status = current_status
-
-            # Send status update email
-            send_email(
-                to_email,
-                f"Incident Update: {incident['number']}",
-                f"Hello,\n\n"
-                f"The status of your incident (Incident Number: {incident['number']}) is now: {current_status}\n\n"
-                f"View incident: {SERVICENOW_INSTANCE}/nav_to.do?uri=incident.do?sys_id={incident['sys_id']}\n\n"
-                f"IT Support Team"
-            )
-
-            # Send feedback email if resolved or closed
-            if current_status.lower() in ["resolved", "closed"]:
-                send_email(
-                    to_email,
-                    f"Feedback Request: Incident {incident['number']}",
-                    f"Hello,\n\n"
-                    f"Your incident ({incident['number']}) has been successfully closed.\n\n"
-                    f"We value your feedback. Please complete this short survey:\n"
-                    f"{SURVEY_URL}?incident={incident['number']}\n\n"
-                    f"Thank you!"
-                )
-                break
-        time.sleep(STATUS_CHECK_INTERVAL)
-
-# LangChain Prompt for Summarization
-def summarize_issue(subject, body):
-    template = """You are an IT support assistant. Summarize the following issue for creating a ServiceNow incident.
-    Subject: {subject}
-    Body: {body}
-    Return a short summary in one line."""
-    prompt = PromptTemplate(template=template, input_variables=["subject", "body"])
-    return llm.predict(prompt.format(subject=subject, body=body))
-
+# -----------------------
 # Streamlit UI
-st.set_page_config(page_title="AI-Powered ServiceNow Agent", layout="centered")
-st.title("🤖 AI-Powered ServiceNow Incident Manager")
-st.write("Raise ServiceNow incidents automatically using **LangChain + Streamlit + ServiceNow API**.")
+# -----------------------
+st.set_page_config(page_title="ServiceNow AI Agent", layout="centered")
+st.title("ServiceNow + LangChain Automated Incident Creator")
 
-# Input fields
+st.markdown(
+    "Fill the form below to create a ServiceNow incident. "
+    "The app will summarize the issue using LangChain (if available) and then create the ticket."
+)
+
 with st.form("incident_form"):
-    from_email = st.text_input("Your Email")
-    subject = st.text_input("Issue Subject")
-    body = st.text_area("Describe the Issue")
+    caller_email = st.text_input("Your Email", value="")
+    subject = st.text_input("Subject", value="")
+    body = st.text_area("Issue details / email body", height=200)
+    enable_auto_refresh = st.checkbox("Auto-check status every 60s (safe refresh)", value=False)
     submit = st.form_submit_button("Create Incident")
 
+# session state to store ticket info and last known status
+if "ticket" not in st.session_state:
+    st.session_state.ticket = None
+if "last_status" not in st.session_state:
+    st.session_state.last_status = None
+
+# submit handler
 if submit:
-    if not from_email or not subject or not body:
-        st.error("Please fill in all fields.")
+    if not caller_email or not subject or not body:
+        st.error("Please fill in your email, subject and body.")
     else:
-        # Use LangChain to summarize the issue
-        short_desc = summarize_issue(subject, body)
-
-        # Create ServiceNow Incident
-        incident = create_incident(short_desc, body)
+        with st.spinner("Generating summary (LangChain)..."):
+            summary = summarize_issue(subject, body) if not SKIP_LLM else (subject[:120] or body[:120])
+        st.write("**AI Short Summary:**", summary)
+        with st.spinner("Creating incident in ServiceNow..."):
+            try:
+                incident = create_incident(summary, body)
+            except Exception as e:
+                st.error(f"Failed to create incident: {e}")
+                incident = None
         if incident:
-            st.success(f"✅ Incident Created Successfully! Incident Number: {incident['number']}")
-
-            # Send email confirmation
+            st.success(f"Incident created: {incident.get('number')}")
+            st.session_state.ticket = {"number": incident.get("number"), "sys_id": incident.get("sys_id")}
+            st.session_state.last_status = None
+            # send confirmation email
             send_email(
-                from_email,
-                f"Incident Created: {incident['number']}",
-                f"Hello,\n\n"
-                f"Your incident has been created.\n\n"
-                f"Incident Number: {incident['number']}\n"
-                f"Summary: {incident['short_description']}\n"
-                f"Description: {incident['description']}\n"
-                f"View incident: {SERVICENOW_INSTANCE}/nav_to.do?uri=incident.do?sys_id={incident['sys_id']}\n\n"
-                f"Thank you,\nIT Support Team"
+                caller_email,
+                f"Incident Created: {incident.get('number')}",
+                f"Hello,\n\nYour incident has been created.\n\nIncident Number: {incident.get('number')}\n"
+                f"Short Description: {incident.get('short_description')}\n\nYou can view it here: {SERVICENOW_INSTANCE.rstrip('/')}/nav_to.do?uri=incident.do?sys_id={incident.get('sys_id')}\n\nThanks."
             )
+            st.info("A confirmation email was sent. Use 'Check Status' to get updates (or enable auto-check).")
 
-            st.info("📧 A confirmation email has been sent.")
-            st.warning("🔄 Monitoring incident status... You'll receive email updates.")
+# display ticket panel
+if st.session_state.ticket:
+    st.markdown("---")
+    st.subheader("Tracked Incident")
+    st.write("Incident number:", st.session_state.ticket["number"])
+    st.write("sys_id:", st.session_state.ticket["sys_id"])
 
-            # Start background monitoring
-            monitor_incident(incident, from_email)
+    # auto-refresh control
+    if enable_auto_refresh:
+        st.autorefresh(interval=60_000, key="auto_poll")
+
+    if st.button("Check Status"):
+        try:
+            status = get_incident_status_by_sysid(st.session_state.ticket["sys_id"])
+        except Exception as e:
+            st.error(f"Status fetch failed: {e}")
+            status = None
+        if status:
+            st.info(f"Current status: {status}")
+            # send email if status changed
+            if st.session_state.last_status is None:
+                # first time we check after create: send update and set last_status
+                send_email(
+                    caller_email,
+                    f"Incident {st.session_state.ticket['number']} status: {status}",
+                    f"Your incident {st.session_state.ticket['number']} is currently: {status}.\n\nLink: {SERVICENOW_INSTANCE.rstrip('/')}/nav_to.do?uri=incident.do?sys_id={st.session_state.ticket['sys_id']}"
+                )
+                st.session_state.last_status = status
+            elif status != st.session_state.last_status:
+                # changed -> notify and update
+                send_email(
+                    caller_email,
+                    f"Incident {st.session_state.ticket['number']} status update: {status}",
+                    f"Your incident {st.session_state.ticket['number']} status changed to: {status}.\n\nLink: {SERVICENOW_INSTANCE.rstrip('/')}/nav_to.do?uri=incident.do?sys_id={st.session_state.ticket['sys_id']}"
+                )
+                st.success(f"Status changed: {st.session_state.last_status} -> {status}")
+                st.session_state.last_status = status
+            else:
+                st.write("No status change since last check.")
+
+            # if resolved/closed, send feedback survey email
+            if status and status.lower() in ("resolved", "closed"):
+                send_email(
+                    caller_email,
+                    f"Feedback Request: Incident {st.session_state.ticket['number']}",
+                    f"Your incident {st.session_state.ticket['number']} is {status}. Please give feedback: [survey link here]"
+                )
+                st.success("Feedback email sent. Monitoring stopped.")
+                # stop auto refresh if any
+                try:
+                    st.session_state.auto_on = False
+                except Exception:
+                    pass
+        else:
+            st.warning("Could not retrieve status. Try again later.")
+else:
+    st.info("No incident being tracked. Create one above.")
+
+# small footer
+st.markdown("---")
+st.caption("Notes: LangChain summarization used if available. Use DRY_RUN=true in secrets to simulate.")
